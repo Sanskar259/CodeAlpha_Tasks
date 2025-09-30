@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 30%, #2d1b69 70%, #7209b7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-player {
+            background: rgba(13, 27, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(114, 9, 183, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .album-art {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #10b981, #7c3aed);
+            border-radius: 15px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .song-info {
+            margin-bottom: 2rem;
+        }
+
+        .song-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .artist-name {
+            font-size: 1rem;
+            color: #b0b0b0;
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #7c3aed);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #b0b0b0;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            color: #ffffff;
+        }
+
+        .control-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: scale(1.1);
+        }
+
+        .play-pause-btn {
+            background: linear-gradient(135deg, #10b981, #7c3aed);
+            color: white;
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-pause-btn:hover {
+            background: linear-gradient(135deg, #059669, #6d28d9);
+            transform: scale(1.05);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .volume-slider {
+            width: 100px;
+            height: 4px;
+            background: #1f2937;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #10b981, #7c3aed);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .playlist {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .playlist-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .playlist-item {
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+            text-align: left;
+            margin-bottom: 0.25rem;
+            color: #b0b0b0;
+        }
+
+        .playlist-item:hover {
+            background: rgba(16, 185, 129, 0.2);
+            color: #ffffff;
+        }
+
+        .playlist-item.active {
+            background: linear-gradient(135deg, #10b981, #7c3aed);
+            color: white;
+        }
+
+        .playlist-item-title {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .playlist-item-artist {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .autoplay-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+
+        .toggle-switch {
+            width: 40px;
+            height: 20px;
+            background: #1f2937;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(135deg, #10b981, #7c3aed);
+        }
+
+        .toggle-slider {
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(20px);
+        }
+
+        @media (max-width: 480px) {
+            .music-player {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .album-art {
+                width: 150px;
+                height: 150px;
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="music-player">
+        <div class="album-art" id="albumArt">🎵</div>
+        
+        <div class="song-info">
+            <div class="song-title" id="songTitle">Tum Hi Ho</div>
+            <div class="artist-name" id="artistName">Arijit Singh</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="time-info">
+                <span id="currentTime">0:00</span>
+                <span id="duration">4:22</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" id="prevBtn">⏮️</button>
+            <button class="control-btn play-pause-btn" id="playPauseBtn">▶️</button>
+            <button class="control-btn" id="nextBtn">⏭️</button>
+        </div>
+
+        <div class="volume-container">
+            <span>🔊</span>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
+            <span id="volumeValue">70%</span>
+        </div>
+
+        <div class="playlist">
+            <div class="playlist-title">Arijit Singh Hits</div>
+            <div class="playlist-item active" data-index="0">
+                <div class="playlist-item-title">Tum Hi Ho</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="1">
+                <div class="playlist-item-title">Channa Mereya</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="2">
+                <div class="playlist-item-title">Raabta</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="3">
+                <div class="playlist-item-title">Agar Tum Saath Ho</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="4">
+                <div class="playlist-item-title">Gerua</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="5">
+                <div class="playlist-item-title">Ae Dil Hai Mushkil</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="6">
+                <div class="playlist-item-title">Bolna</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="7">
+                <div class="playlist-item-title">Hamari Adhuri Kahani</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="8">
+                <div class="playlist-item-title">Soch Na Sake</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="9">
+                <div class="playlist-item-title">Janam Janam</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="10">
+                <div class="playlist-item-title">Shayad</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="11">
+                <div class="playlist-item-title">Kesariya</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="12">
+                <div class="playlist-item-title">Apna Bana Le</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+            <div class="playlist-item" data-index="13">
+                <div class="playlist-item-title">Ve Maahi</div>
+                <div class="playlist-item-artist">Arijit Singh</div>
+            </div>
+        </div>
+
+        <div class="autoplay-toggle">
+            <span>Autoplay</span>
+            <div class="toggle-switch" id="autoplayToggle">
+                <div class="toggle-slider"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class MusicPlayer {
+            constructor() {
+                this.currentSongIndex = 0;
+                this.isPlaying = false;
+                this.currentTime = 0;
+                this.volume = 70;
+                this.autoplay = false;
+                this.progressInterval = null;
+
+                this.playlist = [
+                    { title: "Tum Hi Ho", artist: "Arijit Singh", duration: 262, emoji: "💕" },
+                    { title: "Channa Mereya", artist: "Arijit Singh", duration: 295, emoji: "💔" },
+                    { title: "Raabta", artist: "Arijit Singh", duration: 240, emoji: "🌙" },
+                    { title: "Agar Tum Saath Ho", artist: "Arijit Singh", duration: 345, emoji: "🎭" },
+                    { title: "Gerua", artist: "Arijit Singh", duration: 285, emoji: "🧡" },
+                    { title: "Ae Dil Hai Mushkil", artist: "Arijit Singh", duration: 258, emoji: "💫" },
+                    { title: "Bolna", artist: "Arijit Singh", duration: 195, emoji: "🎶" },
+                    { title: "Hamari Adhuri Kahani", artist: "Arijit Singh", duration: 312, emoji: "📖" },
+                    { title: "Soch Na Sake", artist: "Arijit Singh", duration: 275, emoji: "💭" },
+                    { title: "Janam Janam", artist: "Arijit Singh", duration: 268, emoji: "🔥" },
+                    { title: "Shayad", artist: "Arijit Singh", duration: 225, emoji: "🌸" },
+                    { title: "Kesariya", artist: "Arijit Singh", duration: 290, emoji: "🌻" },
+                    { title: "Apna Bana Le", artist: "Arijit Singh", duration: 245, emoji: "🎸" },
+                    { title: "Ve Maahi", artist: "Arijit Singh", duration: 235, emoji: "💖" }
+                ];
+
+                this.initializeElements();
+                this.bindEvents();
+                this.updateDisplay();
+            }
+
+            initializeElements() {
+                this.playPauseBtn = document.getElementById('playPauseBtn');
+                this.prevBtn = document.getElementById('prevBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.progressBar = document.getElementById('progressBar');
+                this.progress = document.getElementById('progress');
+                this.currentTimeEl = document.getElementById('currentTime');
+                this.durationEl = document.getElementById('duration');
+                this.songTitle = document.getElementById('songTitle');
+                this.artistName = document.getElementById('artistName');
+                this.albumArt = document.getElementById('albumArt');
+                this.volumeSlider = document.getElementById('volumeSlider');
+                this.volumeValue = document.getElementById('volumeValue');
+                this.autoplayToggle = document.getElementById('autoplayToggle');
+                this.playlistItems = document.querySelectorAll('.playlist-item');
+            }
+
+            bindEvents() {
+                this.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
+                this.prevBtn.addEventListener('click', () => this.previousSong());
+                this.nextBtn.addEventListener('click', () => this.nextSong());
+                this.progressBar.addEventListener('click', (e) => this.seekTo(e));
+                this.volumeSlider.addEventListener('input', (e) => this.setVolume(e.target.value));
+                this.autoplayToggle.addEventListener('click', () => this.toggleAutoplay());
+
+                this.playlistItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        const index = parseInt(item.dataset.index);
+                        this.playSong(index);
+                    });
+                });
+            }
+
+            togglePlayPause() {
+                if (this.isPlaying) {
+                    this.pause();
+                } else {
+                    this.play();
+                }
+            }
+
+            play() {
+                this.isPlaying = true;
+                this.playPauseBtn.textContent = '⏸️';
+                this.startProgress();
+            }
+
+            pause() {
+                this.isPlaying = false;
+                this.playPauseBtn.textContent = '▶️';
+                this.stopProgress();
+            }
+
+            previousSong() {
+                this.currentSongIndex = (this.currentSongIndex - 1 + this.playlist.length) % this.playlist.length;
+                this.playSong(this.currentSongIndex);
+            }
+
+            nextSong() {
+                this.currentSongIndex = (this.currentSongIndex + 1) % this.playlist.length;
+                this.playSong(this.currentSongIndex);
+            }
+
+            playSong(index) {
+                this.currentSongIndex = index;
+                this.currentTime = 0;
+                this.updateDisplay();
+                this.updatePlaylistHighlight();
+                
+                if (this.isPlaying) {
+                    this.startProgress();
+                }
+            }
+
+            startProgress() {
+                this.stopProgress();
+                this.progressInterval = setInterval(() => {
+                    const currentSong = this.playlist[this.currentSongIndex];
+                    this.currentTime += 1;
+                    
+                    if (this.currentTime >= currentSong.duration) {
+                        this.currentTime = currentSong.duration;
+                        this.updateProgressDisplay();
+                        this.handleSongEnd();
+                        return;
+                    }
+                    
+                    this.updateProgressDisplay();
+                }, 1000);
+            }
+
+            stopProgress() {
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                    this.progressInterval = null;
+                }
+            }
+
+            handleSongEnd() {
+                this.pause();
+                if (this.autoplay) {
+                    setTimeout(() => {
+                        this.nextSong();
+                        this.play();
+                    }, 500);
+                }
+            }
+
+            seekTo(e) {
+                const rect = this.progressBar.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const percentage = clickX / rect.width;
+                const currentSong = this.playlist[this.currentSongIndex];
+                this.currentTime = Math.floor(percentage * currentSong.duration);
+                this.updateProgressDisplay();
+            }
+
+            setVolume(value) {
+                this.volume = value;
+                this.volumeValue.textContent = value + '%';
+            }
+
+            toggleAutoplay() {
+                this.autoplay = !this.autoplay;
+                this.autoplayToggle.classList.toggle('active', this.autoplay);
+            }
+
+            updateDisplay() {
+                const currentSong = this.playlist[this.currentSongIndex];
+                this.songTitle.textContent = currentSong.title;
+                this.artistName.textContent = currentSong.artist;
+                this.albumArt.textContent = currentSong.emoji;
+                this.durationEl.textContent = this.formatTime(currentSong.duration);
+                this.updateProgressDisplay();
+            }
+
+            updateProgressDisplay() {
+                const currentSong = this.playlist[this.currentSongIndex];
+                const percentage = (this.currentTime / currentSong.duration) * 100;
+                this.progress.style.width = percentage + '%';
+                this.currentTimeEl.textContent = this.formatTime(this.currentTime);
+            }
+
+            updatePlaylistHighlight() {
+                this.playlistItems.forEach((item, index) => {
+                    item.classList.toggle('active', index === this.currentSongIndex);
+                });
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+        }
+
+        // Initialize the music player when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new MusicPlayer();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987373ee601391ec',t:'MTc1OTIzMjUwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
